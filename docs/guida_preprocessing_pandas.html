@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cheat Sheet — Preprocessing dei Dati in Pandas</title>
+<style>
+  :root {
+    --blu: #1a5276;
+    --blu-chiaro: #eaf2f8;
+    --giallo: #fff9c4;
+    --arancio: #ffe0b2;
+    --bordo: #d5dbdb;
+    --testo: #212f3c;
+    --grigio: #6b7a8a;
+    --code-bg: #f4f6f7;
+  }
+  * { box-sizing: border-box; }
+  body {
+    font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    color: var(--testo);
+    margin: 0;
+    background: #fafbfc;
+    line-height: 1.55;
+  }
+  .container { max-width: 1100px; margin: 0 auto; padding: 2.2rem 1.4rem 4rem; }
+  header { border-bottom: 3px solid var(--blu); padding-bottom: 1.2rem; margin-bottom: 1.6rem; }
+  h1 { color: var(--blu); font-size: 1.7rem; margin: 0 0 .3rem; }
+  .sottotitolo { color: var(--grigio); font-size: .98rem; margin: 0; }
+  h2 {
+    color: var(--blu);
+    font-size: 1.18rem;
+    margin: 2.4rem 0 .8rem;
+    padding-left: .6rem;
+    border-left: 4px solid var(--blu);
+  }
+  p.intro { font-size: .98rem; max-width: 70ch; }
+
+  table { width: 100%; border-collapse: collapse; font-size: .92rem; background: #fff; }
+  th, td { border: 1px solid var(--bordo); padding: .55rem .7rem; text-align: left; vertical-align: top; }
+  th { background: var(--blu); color: #fff; font-weight: 600; }
+  tr:nth-child(even) td { background: var(--blu-chiaro); }
+  td.compito { font-weight: 600; width: 17%; }
+  code {
+    font-family: "Cascadia Code", Consolas, "Courier New", monospace;
+    background: var(--code-bg);
+    padding: .1rem .35rem;
+    border-radius: 4px;
+    font-size: .87em;
+    white-space: nowrap;
+  }
+  tr:nth-child(even) td code { background: #fff; }
+
+  .nota {
+    background: var(--giallo);
+    border-left: 4px solid #f1c40f;
+    padding: .7rem .9rem;
+    margin: .9rem 0;
+    border-radius: 0 6px 6px 0;
+    font-size: .94rem;
+  }
+  .nota.arancio { background: var(--arancio); border-left-color: #e67e22; }
+  .nota strong { color: var(--blu); }
+  .badge {
+    display: inline-block;
+    background: var(--blu);
+    color: #fff;
+    border-radius: 10px;
+    font-size: .72rem;
+    padding: .08rem .55rem;
+    margin-left: .4rem;
+    vertical-align: middle;
+    white-space: nowrap;
+  }
+  .rif { color: var(--grigio); font-size: .82rem; }
+  footer {
+    margin-top: 3rem; padding-top: 1rem;
+    border-top: 1px solid var(--bordo);
+    color: var(--grigio); font-size: .85rem;
+  }
+  @media (max-width: 720px) {
+    table, thead, tbody, tr, th, td { display: block; }
+    thead { display: none; }
+    td { border: none; border-bottom: 1px solid var(--bordo); }
+    tr { border: 1px solid var(--bordo); margin-bottom: .8rem; }
+    td.compito { background: var(--blu-chiaro); }
+    code { white-space: normal; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+<header>
+  <h1>Cheat Sheet — Compiti di Preprocessing dei Dati in Pandas</h1>
+  <p class="sottotitolo">Guida HTML ricavata dalla scheda cartacea "Visualizzazione dei Dati con Python" (Skills Network), integrata con le annotazioni a margine e i riferimenti agli esercizi di questa cartella.</p>
+</header>
+
+<p class="intro">Ogni riga riporta il compito, la sintassi generale, la descrizione e un esempio. Dove utile, il badge indica l'esercizio della cartella in cui il comando è applicato al dataset reale <em>Amazon Sale Report</em> (128.975 righe): lì trovi il codice eseguito con l'output verificato.</p>
+
+<h2>1. Caricamento e prima ispezione</h2>
+<table>
+  <thead><tr><th>Compito</th><th>Sintassi</th><th>Descrizione</th><th>Esempio</th></tr></thead>
+  <tbody>
+    <tr>
+      <td class="compito">Caricare dati CSV <span class="badge">es. 1.1</span></td>
+      <td><code>pd.read_csv('filename.csv')</code></td>
+      <td>Leggere dati da un file CSV in un DataFrame pandas.</td>
+      <td><code>df_can = pd.read_csv('data.csv')</code></td>
+    </tr>
+    <tr>
+      <td class="compito">Prime <em>n</em> righe <span class="badge">es. 1.1</span></td>
+      <td><code>df.head(n)</code></td>
+      <td>Mostrare le prime <em>n</em> righe del DataFrame.</td>
+      <td><code>df_can.head(3)</code></td>
+    </tr>
+    <tr>
+      <td class="compito">Ultime <em>n</em> righe</td>
+      <td><code>df.tail(n)</code></td>
+      <td>Mostrare le ultime <em>n</em> righe del DataFrame.</td>
+      <td><code>df_can.tail(3)</code></td>
+    </tr>
+    <tr>
+      <td class="compito">Statistiche riassuntive <span class="badge">es. 1.2</span></td>
+      <td><code>df.describe()</code></td>
+      <td>Generare statistiche descrittive per le colonne numeriche (count, media, std, min, quartili, max).</td>
+      <td><code>df_can.describe()</code></td>
+    </tr>
+  </tbody>
+</table>
+
+<h2>2. Valori mancanti e duplicati</h2>
+<table>
+  <thead><tr><th>Compito</th><th>Sintassi</th><th>Descrizione</th><th>Esempio</th></tr></thead>
+  <tbody>
+    <tr>
+      <td class="compito">Controllare i valori nulli <span class="badge">es. 2.1</span></td>
+      <td><code>df.isnull()</code></td>
+      <td>Verificare la presenza di valori nulli nel DataFrame (matrice booleana; con <code>.sum()</code> diventa un conteggio per colonna).</td>
+      <td><code>df_can.isnull()</code></td>
+    </tr>
+    <tr>
+      <td class="compito">Eliminare righe con mancanti <span class="badge">es. 2.2</span></td>
+      <td><code>df.dropna()</code></td>
+      <td>Eliminare le righe con valori mancanti. Con <code>subset=['col']</code> limita il controllo alle colonne critiche.</td>
+      <td><code>df_can.dropna()</code></td>
+    </tr>
+    <tr>
+      <td class="compito">Riempire i mancanti <span class="badge">es. 2.2</span></td>
+      <td><code>df.fillna(value)</code></td>
+      <td>Compilare i valori mancanti con un valore specificato (costante, media, mediana...).</td>
+      <td><code>df_can.fillna(0)</code></td>
+    </tr>
+    <tr>
+      <td class="compito">Rimuovere duplicati <span class="badge">es. 7.2</span></td>
+      <td><code>df.drop_duplicates()</code></td>
+      <td>Rimuovere le righe duplicate. Con <code>subset=[...]</code> la definizione di duplicato diventa una scelta di dominio.</td>
+      <td><code>df_can.drop_duplicates()</code></td>
+    </tr>
+  </tbody>
+</table>
+
+<div class="nota">
+  <strong>Annotazione dalla scheda — notnull.</strong> Accanto a <code>isnull()</code> esiste il complementare <code>df.notnull()</code> (alias di <code>notna()</code>): True dove il valore è presente. Utile nei filtri: <code>df[df['Amount'].notnull()]</code> tiene solo le righe con importo valorizzato. Negli esercizi è usato nella forma <code>df['Amount'].notna().sum()</code> per contare i valori validi.
+</div>
+<div class="nota">
+  <strong>Attenzione a <code>dropna()</code> senza argomenti.</strong> Elimina ogni riga con almeno un NaN <em>in qualsiasi colonna</em>: sul dataset degli esercizi cancellerebbe il 69% delle righe (la colonna <code>fulfilled-by</code> è strutturalmente vuota per gli ordini Amazon). Usare sempre <code>subset=</code>. Dettagli in teoria_2_2.md.
+</div>
+
+<h2>3. Selezione di colonne e righe</h2>
+<table>
+  <thead><tr><th>Compito</th><th>Sintassi</th><th>Descrizione</th><th>Esempio</th></tr></thead>
+  <tbody>
+    <tr>
+      <td class="compito">Selezionare una colonna</td>
+      <td><code>df['column_name']</code> oppure <code>df.column_name</code></td>
+      <td>Selezionare una singola colonna (restituisce una Series). La notazione a punto fallisce con spazi o caratteri speciali nel nome.</td>
+      <td><code>df_can.Age</code> o <code>df_can['Age']</code></td>
+    </tr>
+    <tr>
+      <td class="compito">Selezionare più colonne</td>
+      <td><code>df[['col1', 'col2']]</code></td>
+      <td>Selezionare più colonne (doppia parentesi: si passa una lista; restituisce un DataFrame).</td>
+      <td><code>df_can[['Name', 'Age']]</code></td>
+    </tr>
+    <tr>
+      <td class="compito">Filtrare le righe <span class="badge">es. 3.1-3.2</span></td>
+      <td><code>df[df['column'] &gt; value]</code></td>
+      <td>Filtrare le righe in base a una condizione (boolean indexing). Condizioni multiple con <code>&amp;</code>, <code>|</code>, <code>~</code> e parentesi.</td>
+      <td><code>df_can[df_can['Age'] &gt; 30]</code></td>
+    </tr>
+    <tr>
+      <td class="compito">Righe per indice intero</td>
+      <td><code>df.iloc[index]</code></td>
+      <td>Selezionare righe in base alla <strong>posizione</strong> intera.</td>
+      <td><code>df_can.iloc[3]</code></td>
+    </tr>
+    <tr>
+      <td class="compito">Intervallo per posizione</td>
+      <td><code>df.iloc[start:end]</code></td>
+      <td>Selezionare un intervallo di righe per posizione — <em>end escluso</em>, come nello slicing Python.</td>
+      <td><code>df_can.iloc[2:5]</code></td>
+    </tr>
+    <tr>
+      <td class="compito">Righe per etichetta</td>
+      <td><code>df.loc[label]</code></td>
+      <td>Selezionare righe in base al nome dell'etichetta dell'indice.</td>
+      <td><code>df_can.loc['Label']</code></td>
+    </tr>
+    <tr>
+      <td class="compito">Intervallo per etichetta</td>
+      <td><code>df.loc[start:end]</code></td>
+      <td>Selezionare un intervallo di righe (o colonne) per etichetta — <em>end incluso</em>.</td>
+      <td><code>df_can.loc['Age':'Quantity']</code></td>
+    </tr>
+  </tbody>
+</table>
+
+<div class="nota arancio">
+  <strong>Annotazione dalla scheda — "incluso end".</strong> È la differenza che la tua nota a mano evidenzia, e una delle insidie classiche di pandas: <code>iloc[2:5]</code> restituisce le posizioni 2, 3, 4 (estremo <em>escluso</em>, convenzione Python), mentre <code>loc['a':'c']</code> include anche <code>'c'</code> (estremo <em>incluso</em>). Il motivo è pratico: con le etichette non esiste "l'etichetta successiva" da escludere. Confondere le due convenzioni produce off-by-one silenziosi.
+</div>
+
+<h2>4. Trasformazione e nuove colonne</h2>
+<table>
+  <thead><tr><th>Compito</th><th>Sintassi</th><th>Descrizione</th><th>Esempio</th></tr></thead>
+  <tbody>
+    <tr>
+      <td class="compito">Rinominare colonne</td>
+      <td><code>df.rename(columns={'old_name': 'new_name'})</code></td>
+      <td>Ridenominare una o più colonne. Utile anche per togliere spazi insidiosi nei nomi (es. <code>'Sales Channel '</code> del dataset).</td>
+      <td><code>df_can.rename(columns={'Age': 'Years'})</code></td>
+    </tr>
+    <tr>
+      <td class="compito">Applicare funzioni <span class="badge">es. 6.2</span></td>
+      <td><code>df['column'].apply(function_name)</code></td>
+      <td>Applicare una funzione per trasformare i valori di una colonna. Flessibile ma lenta: preferire le operazioni vettorializzate quando esistono.</td>
+      <td><code>df_can['Age'].apply(lambda x: x + 1)</code></td>
+    </tr>
+    <tr>
+      <td class="compito">Creare nuove colonne <span class="badge">es. 4.2-4.3</span></td>
+      <td><code>df['new_column'] = expression</code></td>
+      <td>Creare una colonna con valori derivati da quelle esistenti (operazione vettorializzata, niente cicli).</td>
+      <td><code>df_can['Total'] = df_can['Quantity'] * df_can['Price']</code></td>
+    </tr>
+    <tr>
+      <td class="compito">Ordinare le righe <span class="badge">es. 5.2</span></td>
+      <td><code>df.sort_values('column', ascending=True/False)</code></td>
+      <td>Ordinare le righe in base a una colonna (o a una lista di colonne).</td>
+      <td><code>df_can.sort_values('Date', ascending=False)</code></td>
+    </tr>
+  </tbody>
+</table>
+
+<h2>5. Raggruppamento e aggregazione</h2>
+<table>
+  <thead><tr><th>Compito</th><th>Sintassi</th><th>Descrizione</th><th>Esempio</th></tr></thead>
+  <tbody>
+    <tr>
+      <td class="compito">GroupBy + aggregazione <span class="badge">es. 5.1-5.4</span></td>
+      <td><code>df.groupby('column').agg({'col1': 'sum', 'col2': 'mean'})</code></td>
+      <td>Raggruppare le righe per una colonna e applicare funzioni di aggregazione (sum, mean, count, size, std, nunique...).</td>
+      <td><code>df_can.groupby('Category').agg({'Amount': 'sum'})</code></td>
+    </tr>
+  </tbody>
+</table>
+
+<div class="nota">
+  <strong>Oltre la scheda.</strong> La sintassi a dizionario funziona, ma negli esercizi è usata la forma più recente (<em>named aggregation</em>), che produce nomi di colonna puliti: <code>df.groupby('Category').agg(fatturato=('Amount', 'sum'), n_ordini=('Order ID', 'size'))</code>. Differenze fra <code>count</code> e <code>size</code>, groupby multi-livello e pivot: teorie 5.1-5.3 e 6.4.
+</div>
+
+<h2>Ordine operativo consigliato</h2>
+<p class="intro">La scheda elenca i compiti; la sequenza con cui applicarli — sperimentata nella pipeline dell'esercizio 7.2 — è: caricare e ispezionare (<code>read_csv</code>, <code>head</code>, <code>describe</code>, <code>isnull</code>), rimuovere duplicati, sistemare nomi e tipi delle colonne, gestire i mancanti con regole esplicite, filtrare gli errori, creare le colonne derivate e solo alla fine raggruppare e ordinare per produrre i report. Invertire i passi (es. aggregare prima di normalizzare le etichette) produce risultati sbagliati senza errori visibili.</p>
+
+<footer>
+  Fonte: cheat sheet cartacea "Visualizzazione dei Dati con Python — Compiti di Preprocessing dei Dati in Pandas" (Skills Network), foto.png in questa cartella, incluse le annotazioni manoscritte. Esempi e riferimenti verificati sugli esercizi della cartella <code>esercizi_pandas</code> (dataset Amazon Sale Report). Guida generata il 12/06/2026.
+</footer>
+
+</div>
+</body>
+</html>

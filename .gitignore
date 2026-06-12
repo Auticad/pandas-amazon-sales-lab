@@ -1,0 +1,19 @@
+# Dataset: non si ridistribuisce (68 MB, licenza Kaggle) - vedi datasets/url.txt
+datasets/*.csv
+
+# Ambiente virtuale: si ricrea da requirements.txt
+.venv/
+venv/
+env/
+
+# Artefatti Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+
+# Editor e OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
