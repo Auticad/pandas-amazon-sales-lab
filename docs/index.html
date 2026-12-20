@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>pandas-amazon-sales-lab: data cleaning e analisi con pandas</title>
+<meta name="description" content="23 esercizi progressivi di data cleaning e analisi con pandas su un dataset e-commerce pubblico (129.000 righe), con codice verificato, teoria e grafici dei risultati.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono&family=IBM+Plex+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  body { background: #fff; color: #191919; font-family: "IBM Plex Sans", system-ui, sans-serif; line-height: 1.6; margin: 0; }
+  main { max-width: 860px; margin: 0 auto; padding: 2rem 1.25rem 3rem; }
+  h1 { font-size: 1.8rem; margin: 0 0 .25rem; }
+  h2 { color: #e6a817; font-size: 1.3rem; border-bottom: 2px solid #e6a817; padding-bottom: .2rem; margin-top: 2.4rem; }
+  h3 { font-size: 1.05rem; margin-top: 1.6rem; }
+  p.sotto { color: #666; margin-top: 0; }
+  a { color: #1565c0; }
+  table { border-collapse: collapse; width: 100%; margin: 1rem 0; }
+  th { background: #e6a817; color: #fff; text-align: left; padding: .45rem .6rem; }
+  td { border-bottom: 1px solid #eee; padding: .45rem .6rem; vertical-align: top; }
+  img { max-width: 100%; height: auto; display: block; margin: 1.2rem 0; border: 1px solid #eee; }
+  pre { background: #fffdf0; border-left: 3px solid #e6a817; padding: .8rem 1rem; overflow-x: auto; font-family: "IBM Plex Mono", monospace; font-size: .88rem; }
+  code { background: #f0ede8; color: #8b4513; padding: 0 .25rem; font-family: "IBM Plex Mono", monospace; font-size: .9em; }
+  pre code { background: none; color: inherit; padding: 0; }
+  .nota { background: #fff8e1; padding: .7rem 1rem; border-left: 3px solid #e6a817; }
+  footer { color: #666; font-size: .9rem; margin-top: 3rem; }
+  @media print { img, table, pre, .nota { break-inside: avoid; } pre { white-space: pre-wrap; } }
+</style>
+</head>
+<body>
+<main>
+<h1>pandas-amazon-sales-lab</h1>
+<p class="sotto">Data cleaning e analisi con pandas su un dataset e-commerce pubblico. In italiano.</p>
+
+<p>23 esercizi progressivi, dalla lettura del file alla pipeline di pulizia, su circa 129.000 righe di vendite di abbigliamento su Amazon India (31/03/2022 – 29/06/2022). Ogni esercizio ha uno script commentato con l'output reale dell'esecuzione e una scheda di teoria applicata. Il dataset è volutamente «sporco»: valori mancanti, etichette incoerenti, colonne spurie, stati d'ordine multipli.</p>
+
+<p><a href="https://github.com/Auticad/pandas-amazon-sales-lab">Codice e README su GitHub</a> ·
+<a href="https://github.com/Auticad/pandas-amazon-sales-lab/blob/main/docs/guida_pandas.md">Guida ai concetti</a> ·
+<a href="https://github.com/Auticad/pandas-amazon-sales-lab/blob/main/docs/sintesi_esercizi.md">Sintesi degli esercizi</a></p>
+
+<h2>Percorso</h2>
+<table>
+<thead><tr><th>Livello</th><th>Tema</th><th>Esercizi</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>Lettura e ispezione</td><td>1.1 – 1.3</td></tr>
+<tr><td>2</td><td>Missing values</td><td>2.1 – 2.3</td></tr>
+<tr><td>3</td><td>Filtri, outlier, errori logici</td><td>3.1 – 3.4</td></tr>
+<tr><td>4</td><td>Date e feature engineering</td><td>4.1 – 4.3</td></tr>
+<tr><td>5</td><td>GroupBy e aggregazioni</td><td>5.1 – 5.4</td></tr>
+<tr><td>6</td><td>Analisi temporali, geografiche, cross-dimensionali</td><td>6.1 – 6.4</td></tr>
+<tr><td>7</td><td>Report dashboard e pipeline di pulizia</td><td>7.1 – 7.2</td></tr>
+</tbody>
+</table>
+
+<h2>Risultati</h2>
+<p>Il «valore degli ordini» è la somma di <code>Amount</code> in INR su tutte le righe con importo, comprese quelle cancellate: non è fatturato incassato. Totale: 78,6 milioni di INR su 120.378 ordini, di cui 6,9 milioni (8,8%) su righe cancellate.</p>
+
+<img src="img/valore_per_categoria.png" alt="Valore degli ordini per categoria, con la parte relativa a righe cancellate">
+<img src="img/top_stati.png" alt="Primi 10 stati per valore degli ordini">
+<img src="img/andamento_giornaliero.png" alt="Valore giornaliero degli ordini da aprile a giugno 2022 con media mobile a 7 giorni">
+<img src="img/tasso_cancellazione.png" alt="Tasso di cancellazione per categoria">
+<img src="img/quota_premium.png" alt="Quota di righe premium nei cinque stati principali">
+
+<h3>Come leggere questi numeri</h3>
+<p class="nota"><strong>Il calo di giugno è più piccolo di quanto sembri.</strong> Il totale mensile scende del 9,1% (maggio) e del 10,7% (giugno), ma i mesi hanno 30, 31 e 29 giorni di dati. In media giornaliera il calo è −12,0% da aprile a maggio e −4,5% da maggio a giugno (−2,8% senza il 29/06, che sembra incompleto).</p>
+<p><code>Amount</code> manca in 7.795 righe (6,0%), quasi tutte (7.566) righe cancellate: le somme le escludono. Set e kurta pesano il 77,0% del valore. Le categorie cancellano in modo simile (12–15%). «Premium» vuol dire importo sopra il 75° percentile (788 INR).</p>
+
+<h2>Provalo</h2>
+<pre><code>git clone https://github.com/Auticad/pandas-amazon-sales-lab.git
+cd pandas-amazon-sales-lab
+pip install -r requirements.txt
+# scarica il CSV da Kaggle in datasets/ (vedi README)
+python esercizi/esercizio_1_1.py
+python report/genera_grafici.py</code></pre>
+
+<footer>
+<p>Dati: dataset «Unlock Profits with E-commerce Sales Data», autore originale ANil (<a href="https://data.world/anilsharma87">data.world/anilsharma87</a>), ripubblicato su <a href="https://www.kaggle.com/datasets/thedevastator/unlock-profits-with-e-commerce-sales-data">Kaggle</a>. Il file non è incluso nel repository.</p>
+<p>Codice e materiale didattico: licenza MIT. Pietro Cammise — <a href="https://github.com/Auticad">Auticad</a>.</p>
+</footer>
+</main>
+</body>
+</html>

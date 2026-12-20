@@ -1845,7 +1845,7 @@ Quando la domanda riguarda solo un sottoinsieme ("vendite per categoria *degli o
 
 Per confrontare il sottoinsieme con il totale (ordini shipped vs tutti, mese per mese) servono due basi di calcolo diverse: si aggregano separatamente e si uniscono per indice con `join`. La metrica derivata — qui `% completati = shipped / totali` — si calcola sul risultato unito.
 
-Questo è anche il punto dove emerge l'insight del dataset: il tasso di completamento è stabile (~85%) nei tre mesi pieni, quindi il calo di fatturato da aprile a giugno è un calo di domanda, non un peggioramento operativo.
+Questo è anche il punto dove emerge l'insight del dataset: il tasso di completamento è stabile (~85%) nei tre mesi da aprile a giugno, quindi il calo di fatturato da aprile a giugno è un calo di domanda, non un peggioramento operativo.
 
 #### Pattern 3: la colonna condizionale dentro un solo groupby
 
@@ -1924,16 +1924,16 @@ mensile = df.groupby("mese").agg(
 print("1) Analisi mensile (marzo = 1 solo giorno di dati!):")
 print(mensile.to_string())
 
-mesi_pieni = mensile.drop(index=3)  # confronto solo su mesi completi
-trend = "decrescente" if mesi_pieni["fatturato"].is_monotonic_decreasing else \
-        "crescente" if mesi_pieni["fatturato"].is_monotonic_increasing else "misto"
-print("   Trend del fatturato sui mesi pieni (apr-giu):", trend)
+apr_giu = mensile.drop(index=3)  # senza marzo (1 solo giorno); giugno arriva al 29/06
+trend = "decrescente" if apr_giu["fatturato"].is_monotonic_decreasing else \
+        "crescente" if apr_giu["fatturato"].is_monotonic_increasing else "misto"
+print("   Trend del fatturato mensile apr-giu (senza marzo):", trend)
 
 # ------------------------------------------------------------------
-# 2. Mese migliore e peggiore (solo mesi pieni)
+# 2. Mese migliore e peggiore (senza marzo)
 # ------------------------------------------------------------------
-print("\n2) Mese con fatturato max: {} | min: {} (tra i mesi pieni)".format(
-    mesi_pieni["fatturato"].idxmax(), mesi_pieni["fatturato"].idxmin()))
+print("\n2) Mese con fatturato max: {} | min: {} (senza marzo)".format(
+    apr_giu["fatturato"].idxmax(), apr_giu["fatturato"].idxmin()))
 
 # ------------------------------------------------------------------
 # 3. Crescita percentuale mese su mese
@@ -1982,11 +1982,11 @@ Marzo 2022 compare con 171 ordini contro i ~49.000 di aprile: il dataset inizia 
 1. nel trend: sembra un mese disastroso seguito da una crescita esplosiva;
 2. in `pct_change()`: il +28.261% di aprile è un artefatto puro.
 
-Lo stesso problema riguarda giugno, che si ferma al 29. La difesa è sempre la stessa: **verificare l'intervallo di copertura (`Date.min()`, `Date.max()`) prima di trarre conclusioni temporali**, ed escludere o annotare i periodi parziali. Nei report di questo esercizio marzo viene escluso esplicitamente dal calcolo del trend — la scelta è documentata nel codice, come dovrebbe sempre essere.
+Lo stesso problema, in forma più lieve, riguarda giugno, che si ferma al 29 (e l'ultimo giorno sembra incompleto). La difesa è sempre la stessa: **verificare l'intervallo di copertura (`Date.min()`, `Date.max()`) prima di trarre conclusioni temporali**, ed escludere o annotare i periodi parziali. Nei report di questo esercizio marzo viene escluso esplicitamente dal calcolo del trend — la scelta è documentata nel codice, come dovrebbe sempre essere.
 
 #### Cosa emerge dai dati
 
-Sui mesi pieni il fatturato cala: aprile → maggio −9,1%, maggio → giugno −10,7%. Anche il numero di ordini scende, mentre la media per ordine resta nell'intervallo 626-663 INR: il calo è di *volume*, non di valore unitario. Il pattern settimanale è invece quasi piatto, con domenica leggermente sopra gli altri giorni — coerente con gli acquisti e-commerce nel weekend, ma la differenza è modesta e andrebbe testata su più settimane prima di costruirci sopra decisioni.
+Da aprile a giugno il fatturato cala: aprile → maggio −9,1%, maggio → giugno −10,7% sul totale mensile. Il totale però dipende dai giorni coperti (30, 31 e 29): in media giornaliera il calo è −12,0% tra aprile e maggio ma solo −4,5% tra maggio e giugno, e −2,8% se si esclude il 29/06, che sembra incompleto. Il calo c'è, ma non accelera come suggerisce il totale mensile. Anche il numero di ordini scende, mentre la media per riga d'ordine resta nell'intervallo 626-663 INR: il calo è di *volume*, non di valore unitario. Il pattern settimanale è invece quasi piatto, con domenica leggermente sopra gli altri giorni — coerente con gli acquisti e-commerce nel weekend, ma la differenza è modesta e andrebbe testata su più settimane prima di costruirci sopra decisioni.
 
 
 ## Esercizio 6.2: Analisi Geografica Avanzata
@@ -2518,14 +2518,32 @@ print(outlier.groupby("Category").size().sort_values(ascending=False).to_string(
 # 4. INSIGHTS
 # ------------------------------------------------------------------
 sezione("4. INSIGHTS")
-mesi_pieni = df[df["mese"].isin([4, 5, 6])]
-trend = mesi_pieni.groupby("mese")["Amount"].sum()
-var_pct = (trend.pct_change() * 100).round(1)
-print("\nTrend fatturato (mesi pieni apr-giu):")
-for mese, val in trend.items():
-    extra = f" ({var_pct[mese]:+.1f}%)" if pd.notna(var_pct[mese]) else ""
-    print(f"  mese {mese}: {val:,.0f} INR{extra}")
-print("  -> trend DECRESCENTE: calo di volume, prezzo medio stabile")
+# Aprile e maggio sono mesi completi; giugno arriva al 29/06 e l'ultimo giorno
+# sembra incompleto. Il totale mensile dipende dai giorni coperti, quindi si
+# confronta anche la MEDIA GIORNALIERA (totale / giorni con dati).
+apr_giu = df[df["mese"].isin([4, 5, 6])]
+trend = apr_giu.groupby("mese")["Amount"].sum()
+giorni = apr_giu.groupby("mese")["Date"].nunique()
+media_g = trend / giorni
+var_tot = trend.pct_change() * 100
+var_g = media_g.pct_change() * 100
+print("\nTrend fatturato apr-giu (totale mensile e media giornaliera):")
+for mese in trend.index:
+    extra_t = f" ({var_tot[mese]:+.1f}%)" if pd.notna(var_tot[mese]) else ""
+    extra_g = f" ({var_g[mese]:+.1f}%)" if pd.notna(var_g[mese]) else ""
+    print(f"  mese {mese}: {trend[mese]:,.0f} INR{extra_t} | "
+          f"{giorni[mese]} giorni, {media_g[mese]:,.0f} INR/giorno{extra_g}")
+ultimo_giorno = df["Date"].max()
+giu_ok = df[(df["mese"] == 6) & (df["Date"] < ultimo_giorno)]
+media_giu_ok = giu_ok["Amount"].sum() / giu_ok["Date"].nunique()
+print(f"  giugno senza l'ultimo giorno ({ultimo_giorno.date()}): {media_giu_ok:,.0f} INR/giorno "
+      f"({(media_giu_ok / media_g[5] - 1) * 100:+.1f}% su maggio)")
+importo_medio = apr_giu.groupby("mese")["Amount"].mean()
+print("  importo medio per riga: " + ", ".join(
+    f"mese {m}: {v:,.0f} INR" for m, v in importo_medio.items()))
+direzione = "decrescente" if media_g.is_monotonic_decreasing else "non monotona"
+print(f"  -> media giornaliera {direzione}: il calo c'e', ma quello di giugno e' piu'")
+print("     contenuto di quanto mostri il totale mensile (meno giorni nel file)")
 
 print("\nGeografia premium: % ordini premium nei top 5 stati per fatturato:")
 top5_stati = df.groupby("ship-state")["Amount"].sum().nlargest(5).index

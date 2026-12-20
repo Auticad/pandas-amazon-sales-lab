@@ -1,3 +1,6 @@
 # Versioni con cui tutti gli script sono stati eseguiti e verificati (12/06/2026)
 pandas>=2.3,<3
 numpy>=2.2,<3
+
+# Solo per report/genera_grafici.py (verificato il 20/12/2026 con matplotlib 3.10)
+matplotlib>=3.9,<4

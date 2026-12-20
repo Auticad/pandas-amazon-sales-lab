@@ -89,14 +89,32 @@ print(outlier.groupby("Category").size().sort_values(ascending=False).to_string(
 # 4. INSIGHTS
 # ------------------------------------------------------------------
 sezione("4. INSIGHTS")
-mesi_pieni = df[df["mese"].isin([4, 5, 6])]
-trend = mesi_pieni.groupby("mese")["Amount"].sum()
-var_pct = (trend.pct_change() * 100).round(1)
-print("\nTrend fatturato (mesi pieni apr-giu):")
-for mese, val in trend.items():
-    extra = f" ({var_pct[mese]:+.1f}%)" if pd.notna(var_pct[mese]) else ""
-    print(f"  mese {mese}: {val:,.0f} INR{extra}")
-print("  -> trend DECRESCENTE: calo di volume, prezzo medio stabile")
+# Aprile e maggio sono mesi completi; giugno arriva al 29/06 e l'ultimo giorno
+# sembra incompleto. Il totale mensile dipende dai giorni coperti, quindi si
+# confronta anche la MEDIA GIORNALIERA (totale / giorni con dati).
+apr_giu = df[df["mese"].isin([4, 5, 6])]
+trend = apr_giu.groupby("mese")["Amount"].sum()
+giorni = apr_giu.groupby("mese")["Date"].nunique()
+media_g = trend / giorni
+var_tot = trend.pct_change() * 100
+var_g = media_g.pct_change() * 100
+print("\nTrend fatturato apr-giu (totale mensile e media giornaliera):")
+for mese in trend.index:
+    extra_t = f" ({var_tot[mese]:+.1f}%)" if pd.notna(var_tot[mese]) else ""
+    extra_g = f" ({var_g[mese]:+.1f}%)" if pd.notna(var_g[mese]) else ""
+    print(f"  mese {mese}: {trend[mese]:,.0f} INR{extra_t} | "
+          f"{giorni[mese]} giorni, {media_g[mese]:,.0f} INR/giorno{extra_g}")
+ultimo_giorno = df["Date"].max()
+giu_ok = df[(df["mese"] == 6) & (df["Date"] < ultimo_giorno)]
+media_giu_ok = giu_ok["Amount"].sum() / giu_ok["Date"].nunique()
+print(f"  giugno senza l'ultimo giorno ({ultimo_giorno.date()}): {media_giu_ok:,.0f} INR/giorno "
+      f"({(media_giu_ok / media_g[5] - 1) * 100:+.1f}% su maggio)")
+importo_medio = apr_giu.groupby("mese")["Amount"].mean()
+print("  importo medio per riga: " + ", ".join(
+    f"mese {m}: {v:,.0f} INR" for m, v in importo_medio.items()))
+direzione = "decrescente" if media_g.is_monotonic_decreasing else "non monotona"
+print(f"  -> media giornaliera {direzione}: il calo c'e', ma quello di giugno e' piu'")
+print("     contenuto di quanto mostri il totale mensile (meno giorni nel file)")
 
 print("\nGeografia premium: % ordini premium nei top 5 stati per fatturato:")
 top5_stati = df.groupby("ship-state")["Amount"].sum().nlargest(5).index
@@ -109,7 +127,7 @@ print("\nQuota fatturato delle 2 categorie principali: {:.1f}%".format(
     df.groupby("Category")["Amount"].sum().nlargest(2).sum() / fatturato_tot * 100))
 
 # ==================================================================
-# OUTPUT REALE DELL'ESECUZIONE (verificata il 2026-06-12)
+# OUTPUT REALE DELL'ESECUZIONE (verificata il 2026-12-20)
 # ==================================================================
 # 
 # ============================================================
@@ -201,11 +219,14 @@ print("\nQuota fatturato delle 2 categorie principali: {:.1f}%".format(
 # 4. INSIGHTS
 # ============================================================
 # 
-# Trend fatturato (mesi pieni apr-giu):
-#   mese 4: 28,838,708 INR
-#   mese 5: 26,226,477 INR (-9.1%)
-#   mese 6: 23,425,809 INR (-10.7%)
-#   -> trend DECRESCENTE: calo di volume, prezzo medio stabile
+# Trend fatturato apr-giu (totale mensile e media giornaliera):
+#   mese 4: 28,838,708 INR | 30 giorni, 961,290 INR/giorno
+#   mese 5: 26,226,477 INR (-9.1%) | 31 giorni, 846,015 INR/giorno (-12.0%)
+#   mese 6: 23,425,809 INR (-10.7%) | 29 giorni, 807,787 INR/giorno (-4.5%)
+#   giugno senza l'ultimo giorno (2022-06-29): 821,939 INR/giorno (-2.8% su maggio)
+#   importo medio per riga: mese 4: 626 INR, mese 5: 663 INR, mese 6: 661 INR
+#   -> media giornaliera decrescente: il calo c'e', ma quello di giugno e' piu'
+#      contenuto di quanto mostri il totale mensile (meno giorni nel file)
 # 
 # Geografia premium: % ordini premium nei top 5 stati per fatturato:
 # ship-state

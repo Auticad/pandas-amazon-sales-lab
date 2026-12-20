@@ -26,16 +26,16 @@ mensile = df.groupby("mese").agg(
 print("1) Analisi mensile (marzo = 1 solo giorno di dati!):")
 print(mensile.to_string())
 
-mesi_pieni = mensile.drop(index=3)  # confronto solo su mesi completi
-trend = "decrescente" if mesi_pieni["fatturato"].is_monotonic_decreasing else \
-        "crescente" if mesi_pieni["fatturato"].is_monotonic_increasing else "misto"
-print("   Trend del fatturato sui mesi pieni (apr-giu):", trend)
+apr_giu = mensile.drop(index=3)  # senza marzo (1 solo giorno); giugno arriva al 29/06
+trend = "decrescente" if apr_giu["fatturato"].is_monotonic_decreasing else \
+        "crescente" if apr_giu["fatturato"].is_monotonic_increasing else "misto"
+print("   Trend del fatturato mensile apr-giu (senza marzo):", trend)
 
 # ------------------------------------------------------------------
-# 2. Mese migliore e peggiore (solo mesi pieni)
+# 2. Mese migliore e peggiore (senza marzo)
 # ------------------------------------------------------------------
-print("\n2) Mese con fatturato max: {} | min: {} (tra i mesi pieni)".format(
-    mesi_pieni["fatturato"].idxmax(), mesi_pieni["fatturato"].idxmin()))
+print("\n2) Mese con fatturato max: {} | min: {} (senza marzo)".format(
+    apr_giu["fatturato"].idxmax(), apr_giu["fatturato"].idxmin()))
 
 # ------------------------------------------------------------------
 # 3. Crescita percentuale mese su mese
@@ -73,9 +73,9 @@ print("   Giorno con piu' ordini: {} | con fatturato max: {}".format(
 # 4     28838708.32     49067        626.00
 # 5     26226476.75     42040        663.36
 # 6     23425809.38     37697        661.48
-#    Trend del fatturato sui mesi pieni (apr-giu): decrescente
+#    Trend del fatturato mensile apr-giu (senza marzo): decrescente
 # 
-# 2) Mese con fatturato max: 4 | min: 6 (tra i mesi pieni)
+# 2) Mese con fatturato max: 4 | min: 6 (senza marzo)
 # 
 # 3) Crescita % mese su mese del fatturato:
 #         fatturato  crescita_pct

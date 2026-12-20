@@ -16,7 +16,7 @@ Quando la domanda riguarda solo un sottoinsieme ("vendite per categoria *degli o
 
 Per confrontare il sottoinsieme con il totale (ordini shipped vs tutti, mese per mese) servono due basi di calcolo diverse: si aggregano separatamente e si uniscono per indice con `join`. La metrica derivata — qui `% completati = shipped / totali` — si calcola sul risultato unito.
 
-Questo è anche il punto dove emerge l'insight del dataset: il tasso di completamento è stabile (~85%) nei tre mesi pieni, quindi il calo di fatturato da aprile a giugno è un calo di domanda, non un peggioramento operativo.
+Questo è anche il punto dove emerge l'insight del dataset: il tasso di completamento è stabile (~85%) nei tre mesi da aprile a giugno, quindi il calo di fatturato da aprile a giugno è un calo di domanda, non un peggioramento operativo.
 
 ## Pattern 3: la colonna condizionale dentro un solo groupby
 
